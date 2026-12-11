@@ -62,7 +62,7 @@ defaults -currentHost write com.apple.screensaver moduleDict -dict moduleName Br
 
 ## Compatibility 🔧
 
-Requires OS X El Capitan (10.11) or above.
+Requires macOS Catalina (10.15) or above. Runs natively on Apple silicon and Intel.
 
 ## Troubleshooting 🤕
 

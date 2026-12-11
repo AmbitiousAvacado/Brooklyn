@@ -10,7 +10,14 @@ import AVFoundation
 
 // MARK: - LoopPlayer
 final class LoopPlayer: AVQueuePlayer {
-    
+
+    // MARK: Private Properties
+    // Every LoopPlayer in the process hears every item's end-of-play notification (one
+    // player per display, plus the one in Preferences), so each player keeps the items it
+    // queued itself and re-queues only those. Re-queuing other players' items made every
+    // queue grow without limit. Only used on the main thread.
+    private var ownItems = [ObjectIdentifier: AVPlayerItem]()
+
     // MARK: Lifecycle
     init(items: [Animation], numberOfLoops: Int, shouldRandomize: Bool) {
         let items = (shouldRandomize ? items.shuffled() : items)
@@ -21,6 +28,7 @@ final class LoopPlayer: AVQueuePlayer {
             .prepareForQueue()
         
         super.init(items: items)
+        own(items)
         observe()
     }
     
@@ -41,7 +49,10 @@ extension LoopPlayer {
         guard let item = AVPlayerItem(video: animation, extension: .mp4, for: LoopPlayer.self) else { return }
         actionAtItemEnd = .none
         removeAllItems()
-        [item].prepareForQueue().forEach {
+        ownItems.removeAll()
+        let queue = [item].prepareForQueue()
+        own(queue)
+        queue.forEach {
             insert($0, after: items().last)
         }
         actionAtItemEnd = .advance
@@ -53,7 +64,7 @@ private extension LoopPlayer {
     
     func observe() {
         NotificationCenter.default.addObserver(self,
-                                               selector: #selector(playerItemDidFinish),
+                                               selector: #selector(playerItemDidFinish(_:)),
                                                name: NSNotification.Name.AVPlayerItemDidPlayToEndTime,
                                                object: nil)
     }
@@ -65,9 +76,24 @@ private extension LoopPlayer {
     }
     
     @objc
-    func playerItemDidFinish() {
-        guard let currentItemCopy = currentItem?.copy() as? AVPlayerItem else { return }
-        insert(currentItemCopy, after: items().last)
+    func playerItemDidFinish(_ notification: Notification) {
+        guard let item = notification.object as? AVPlayerItem else { return }
+        // AVFoundation may post this on any thread; the queue is only changed on the main one.
+        DispatchQueue.main.async { [weak self] in
+            self?.requeue(item)
+        }
+    }
+
+    // Queues a copy of a finished item after the others, so the selection keeps looping.
+    func requeue(_ item: AVPlayerItem) {
+        guard ownItems.removeValue(forKey: ObjectIdentifier(item)) != nil,
+              let copy = item.copy() as? AVPlayerItem else { return }
+        own([copy])
+        insert(copy, after: items().last)
+    }
+
+    func own(_ items: [AVPlayerItem]) {
+        items.forEach { ownItems[ObjectIdentifier($0)] = $0 }
     }
 }
 
