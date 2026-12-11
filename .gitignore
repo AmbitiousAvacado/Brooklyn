@@ -68,3 +68,7 @@ fastlane/screenshots/**/*.png
 fastlane/test_output
 
 \.DS_Store
+
+## Release builds (release.sh)
+dist/
+release.config

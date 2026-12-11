@@ -1,5 +1,7 @@
 **Brooklyn is not actively maintained, as it doesn’t generate income to justify the time investment. If you need a bug fixed, feel free to contact the author via email to discuss having it resolved for a fee.**
 
+> **About this fork:** version 2.1.1 here fixes two problems the 2020 release has on current macOS. From macOS 14 on, it kept playing in the background after the screen saver ended, so CPU and memory use climbed with every use. With more than one display, its video queue grew without limit. It also builds natively for Apple silicon and Intel. [`release.sh`](release.sh) builds a copy signed with a Developer ID and notarized by Apple, which macOS opens without the security steps described below.
+
 ![](https://github.com/pedrommcarrasco/Brooklyn/blob/master/Design/logo.jpg?raw=true)
 
 > Screen Saver by [Pedro Carrasco](https://twitter.com/pedrommcarrasco) based on the animations presented during **[Apple Special Event](https://www.youtube.com/watch?v=bfHEnw6Rm-4)** (October 30, 2018) from the Brooklyn Academy of Music, Howard Gilman Opera House.
