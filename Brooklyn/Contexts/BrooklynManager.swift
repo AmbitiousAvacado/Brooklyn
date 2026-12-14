@@ -71,6 +71,11 @@ extension BrooklynManager {
         selectedAnimations = animations
         Database.standard.set(animations: selectedAnimations)
     }
+
+    func selectAll(_ isSelected: Bool) {
+        selectedAnimations = isSelected ? availableAnimations : []
+        Database.standard.set(animations: selectedAnimations)
+    }
 }
 
 // MARK: - Preferences

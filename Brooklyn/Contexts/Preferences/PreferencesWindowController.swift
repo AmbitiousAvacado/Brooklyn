@@ -16,6 +16,8 @@ final class PreferencesWindowController: NSWindowController, NSWindowDelegate {
     private enum Constant {
         static let intercellSpacing = NSSize(width: 0, height: 8)
         static let spacebarKeyCode = 0x31
+        // The list's first row is Select All; the animations follow it.
+        static let selectAllRow = 0
     }
     
     // MARK: Outlets
@@ -88,14 +90,23 @@ private extension PreferencesWindowController {
 extension PreferencesWindowController: NSTableViewDataSource {
     
     func numberOfRows(in tableView: NSTableView) -> Int {
-        return manager.availableAnimations.count
+        return manager.availableAnimations.count + 1
     }
-    
+
     func tableView(_ tableView: NSTableView, viewFor tableColumn: NSTableColumn?, row: Int) -> NSView? {
-        guard let item = manager.availableAnimations[safe: row] else { return nil }
+        if row == Constant.selectAllRow {
+            let cell = tableView.dequeueCell(for: self, as: AnimationCellView.self)
+            cell.configure(with: Localizations.Preferences.selectAll, state: selectAllState, isSelectAll: true)
+            cell.onToogle = { [weak self] in self?.toggleSelectAll() }
+            return cell
+        }
+        guard let item = animation(at: row) else { return nil }
         let cell = tableView.dequeueCell(for: self, as: AnimationCellView.self)
         cell.configure(with: item.name, state: manager.selectedAnimations.contains(item) ? .on : .off)
-        cell.onToogle = { [weak manager] in manager?.toogle(item) }
+        cell.onToogle = { [weak self] in
+            self?.manager.toogle(item)
+            self?.refreshCheckBoxes()
+        }
         return cell
     }
 }
@@ -103,10 +114,47 @@ extension PreferencesWindowController: NSTableViewDataSource {
 // MARK: - NSTableViewDelegate
 extension PreferencesWindowController: NSTableViewDelegate {
 
+    func tableView(_ tableView: NSTableView, shouldSelectRow row: Int) -> Bool {
+        return row != Constant.selectAllRow
+    }
+
     func tableViewSelectionDidChange(_ notification: Notification) {
-        guard let selectedAnimation = manager.availableAnimations[safe: animationsTableView.selectedRow] else { return }
+        guard let selectedAnimation = animation(at: animationsTableView.selectedRow) else { return }
         previewLabel.stringValue = selectedAnimation.name
         manager.player.play(selectedAnimation)
+    }
+}
+
+// MARK: - Select All
+private extension PreferencesWindowController {
+
+    func animation(at row: Int) -> Animation? {
+        return manager.availableAnimations[safe: row - 1]
+    }
+
+    // Ticked when every animation is selected, a dash when only some are.
+    var selectAllState: NSControl.StateValue {
+        let selected = Set(manager.selectedAnimations)
+        if selected.isEmpty { return .off }
+        return selected.isSuperset(of: manager.availableAnimations) ? .on : .mixed
+    }
+
+    // Selects every animation, or none when every one is already selected.
+    func toggleSelectAll() {
+        manager.selectAll(selectAllState != .on)
+        refreshCheckBoxes()
+    }
+
+    // Updates the checkboxes on screen; rows scrolled into view later read the selection.
+    func refreshCheckBoxes() {
+        animationsTableView.enumerateAvailableRowViews { rowView, row in
+            guard let cell = rowView.view(atColumn: 0) as? AnimationCellView else { return }
+            if row == Constant.selectAllRow {
+                cell.state = selectAllState
+            } else if let item = animation(at: row) {
+                cell.state = manager.selectedAnimations.contains(item) ? .on : .off
+            }
+        }
     }
 }
 
@@ -127,10 +175,6 @@ private extension PreferencesWindowController {
     
     @IBAction func githubAction(_ sender: NSButton) {
         URLType.github.open()
-    }
-    
-    @IBAction func twitterAction(_ sender: NSButton) {
-        URLType.twitter.open()
     }
     
     @IBAction func versionAction(_ sender: NSButton) {

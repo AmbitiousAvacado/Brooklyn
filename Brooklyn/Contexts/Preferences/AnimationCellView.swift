@@ -16,16 +16,23 @@ final class AnimationCellView: NSTableCellView {
     
     // MARK: Properties
     var title: String { return textField?.stringValue ?? "" }
-    var state: NSControl.StateValue { return button.state }
+    var state: NSControl.StateValue {
+        get { return button.state }
+        set { button.state = newValue }
+    }
     var onToogle: (() -> ())?
 }
 
 // MARK: - Configuration
 extension AnimationCellView {
-    
-    func configure(with title: String, state: NSControl.StateValue) {
+
+    func configure(with title: String, state: NSControl.StateValue, isSelectAll: Bool = false) {
         textField?.stringValue = title
+        // Cells are reused, so every row sets what the Select All row changes.
+        textField?.font = isSelectAll ? .boldSystemFont(ofSize: NSFont.systemFontSize) : .systemFont(ofSize: NSFont.systemFontSize)
+        button.allowsMixedState = isSelectAll
         button.state = state
+        button.setAccessibilityLabel(title)
     }
 }
 

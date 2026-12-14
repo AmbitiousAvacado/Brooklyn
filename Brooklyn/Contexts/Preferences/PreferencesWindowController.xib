@@ -233,23 +233,6 @@ DQ
                             <action selector="versionAction:" target="-2" id="o8l-Kk-uV9"/>
                         </connections>
                     </button>
-                    <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="w0R-LT-WzY">
-                        <rect key="frame" x="434" y="76" width="350" height="20"/>
-                        <constraints>
-                            <constraint firstAttribute="height" constant="20" id="w6a-cl-Htl"/>
-                        </constraints>
-                        <buttonCell key="cell" type="square" title="Follow the creator on Twitter" bezelStyle="shadowlessSquare" image="twitter" imagePosition="left" alignment="left" scrollable="YES" lineBreakMode="clipping" imageScaling="proportionallyDown" inset="2" id="Xgd-vn-cgV">
-                            <behavior key="behavior" pushIn="YES" lightByBackground="YES" lightByGray="YES"/>
-                            <font key="font" metaFont="system"/>
-                            <userDefinedRuntimeAttributes>
-                                <userDefinedRuntimeAttribute type="string" keyPath="xibLocKey" value="preferences.follow"/>
-                            </userDefinedRuntimeAttributes>
-                        </buttonCell>
-                        <color key="contentTintColor" name="tertiaryLabelColor" catalog="System" colorSpace="catalog"/>
-                        <connections>
-                            <action selector="twitterAction:" target="-2" id="6uX-2G-vQs"/>
-                        </connections>
-                    </button>
                     <button verticalHuggingPriority="750" translatesAutoresizingMaskIntoConstraints="NO" id="AJd-fC-cWE">
                         <rect key="frame" x="434" y="104" width="350" height="20"/>
                         <constraints>
@@ -308,22 +291,19 @@ DQ
                 </subviews>
                 <constraints>
                     <constraint firstItem="d8w-bT-mmB" firstAttribute="leading" secondItem="tdt-p9-Ns2" secondAttribute="trailing" constant="4" id="00x-4O-WQ9"/>
-                    <constraint firstItem="w0R-LT-WzY" firstAttribute="trailing" secondItem="AJd-fC-cWE" secondAttribute="trailing" id="0Y4-w3-dZe"/>
                     <constraint firstItem="Gwy-W7-7Lu" firstAttribute="leading" secondItem="U06-cj-0bE" secondAttribute="leading" id="1m7-ck-rHR"/>
                     <constraint firstItem="Eql-OE-qtq" firstAttribute="leading" secondItem="g1H-Cn-yWz" secondAttribute="leading" id="3K7-9J-cwH"/>
-                    <constraint firstItem="w0R-LT-WzY" firstAttribute="top" secondItem="AJd-fC-cWE" secondAttribute="bottom" constant="8" id="4b3-a2-cQv"/>
                     <constraint firstItem="g1H-Cn-yWz" firstAttribute="top" secondItem="m6K-4m-9AI" secondAttribute="bottom" constant="8" id="5FG-cc-nPV"/>
                     <constraint firstItem="U06-cj-0bE" firstAttribute="top" secondItem="fah-n6-w7f" secondAttribute="bottom" constant="16" id="5MU-VX-vNh"/>
                     <constraint firstItem="BKJ-de-W2J" firstAttribute="centerY" secondItem="Gwy-W7-7Lu" secondAttribute="centerY" id="613-IO-FmG"/>
                     <constraint firstItem="HtL-Vo-NVn" firstAttribute="top" secondItem="v9R-f2-GEx" secondAttribute="bottom" constant="16" id="7Wz-Wd-93I"/>
                     <constraint firstItem="l6l-ao-xLf" firstAttribute="top" secondItem="U06-cj-0bE" secondAttribute="bottom" constant="16" id="8S5-z8-mEj"/>
                     <constraint firstItem="HtL-Vo-NVn" firstAttribute="top" secondItem="czd-mF-Tcj" secondAttribute="bottom" constant="16" id="BGF-TO-eqv"/>
-                    <constraint firstItem="w0R-LT-WzY" firstAttribute="leading" secondItem="AJd-fC-cWE" secondAttribute="leading" id="Blb-qq-eaQ"/>
                     <constraint firstItem="m6K-4m-9AI" firstAttribute="top" secondItem="v9R-f2-GEx" secondAttribute="top" id="Bln-ex-cD2"/>
-                    <constraint firstItem="czd-mF-Tcj" firstAttribute="trailing" secondItem="w0R-LT-WzY" secondAttribute="trailing" id="D7N-zb-n4f"/>
+                    <constraint firstItem="czd-mF-Tcj" firstAttribute="trailing" secondItem="AJd-fC-cWE" secondAttribute="trailing" id="D7N-zb-n4f"/>
                     <constraint firstItem="d8w-bT-mmB" firstAttribute="trailing" secondItem="g1H-Cn-yWz" secondAttribute="trailing" id="HKw-A3-Bgd"/>
                     <constraint firstItem="Eql-OE-qtq" firstAttribute="trailing" secondItem="g1H-Cn-yWz" secondAttribute="trailing" id="JpC-q1-aR9"/>
-                    <constraint firstItem="czd-mF-Tcj" firstAttribute="leading" secondItem="w0R-LT-WzY" secondAttribute="leading" id="KpG-sT-6hx"/>
+                    <constraint firstItem="czd-mF-Tcj" firstAttribute="leading" secondItem="AJd-fC-cWE" secondAttribute="leading" id="KpG-sT-6hx"/>
                     <constraint firstItem="AJd-fC-cWE" firstAttribute="top" secondItem="QPA-Ty-yka" secondAttribute="bottom" constant="12" id="Nz7-5i-Fvl"/>
                     <constraint firstItem="v9R-f2-GEx" firstAttribute="leading" secondItem="EiT-Mj-1SZ" secondAttribute="leading" constant="16" id="Pd7-6x-N2I"/>
                     <constraint firstItem="v9R-f2-GEx" firstAttribute="top" secondItem="EiT-Mj-1SZ" secondAttribute="top" constant="16" id="PuQ-Os-cJX"/>
@@ -335,7 +315,7 @@ DQ
                     <constraint firstItem="AJd-fC-cWE" firstAttribute="leading" secondItem="QPA-Ty-yka" secondAttribute="leading" id="X2j-Q4-soD"/>
                     <constraint firstItem="tdt-p9-Ns2" firstAttribute="centerY" secondItem="fah-n6-w7f" secondAttribute="centerY" id="XbY-4j-RI5"/>
                     <constraint firstItem="HtL-Vo-NVn" firstAttribute="leading" secondItem="EiT-Mj-1SZ" secondAttribute="leading" constant="16" id="Xbr-D2-Sdp"/>
-                    <constraint firstItem="czd-mF-Tcj" firstAttribute="top" secondItem="w0R-LT-WzY" secondAttribute="bottom" constant="8" id="XlQ-mn-9bx"/>
+                    <constraint firstItem="czd-mF-Tcj" firstAttribute="top" secondItem="AJd-fC-cWE" secondAttribute="bottom" constant="8" id="XlQ-mn-9bx"/>
                     <constraint firstItem="dkX-KT-WfU" firstAttribute="centerY" secondItem="U06-cj-0bE" secondAttribute="centerY" id="Y4s-N9-LXr"/>
                     <constraint firstAttribute="trailing" secondItem="eY6-hS-6X6" secondAttribute="trailing" constant="16" id="Z2E-LR-w91"/>
                     <constraint firstItem="Eql-OE-qtq" firstAttribute="top" secondItem="g1H-Cn-yWz" secondAttribute="bottom" constant="16" id="bWv-Wr-5uH"/>
@@ -366,7 +346,6 @@ DQ
     </objects>
     <resources>
         <image name="github" width="60" height="40"/>
-        <image name="twitter" width="60" height="40"/>
         <image name="version" width="60" height="40"/>
     </resources>
 </document>

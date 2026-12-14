@@ -11,6 +11,7 @@ import Foundation
 struct Localizations {
     enum Preferences {
         static let version = "Version"
+        static let selectAll = "Select All"
     }
 
     static let animation: [String: String] = [

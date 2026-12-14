@@ -11,8 +11,7 @@ import Cocoa
 // MARK: - URLType
 enum URLType: String {
     case help = "https://github.com/pedrommcarrasco/Brooklyn/issues"
-    case github = "https://github.com/pedrommcarrasco/Brooklyn"
-    case twitter = "https://twitter.com/pedrommcarrasco"
+    case github = "https://github.com/AmbitiousAvacado/Brooklyn"
     case version = "https://github.com/pedrommcarrasco/Brooklyn/releases"
 }
 
