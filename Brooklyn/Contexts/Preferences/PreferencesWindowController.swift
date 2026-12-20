@@ -183,7 +183,19 @@ private extension PreferencesWindowController {
     
     @IBAction func doneAction(_ sender: NSButton) {
         animationsTableView.deselectAll(nil)
-        guard let window = window else { return }
-        window.sheetParent?.endSheet(window)
+        guard let window = window, let parent = window.sheetParent else { return }
+        // The sheet is kept for the next time Options is opened, so its preview would
+        // otherwise go on playing out of sight.
+        manager.player.pause()
+        parent.endSheet(window)
+    }
+}
+
+// MARK: - Preview
+extension PreferencesWindowController {
+
+    // Starts the preview again when the sheet is shown again; Done pauses it.
+    func resumePreview() {
+        manager.player.play()
     }
 }

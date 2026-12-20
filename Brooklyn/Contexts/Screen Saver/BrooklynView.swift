@@ -124,6 +124,8 @@ extension BrooklynView {
     }
 
     override var configureSheet: NSWindow? {
-        return preferences.window
+        let sheet = preferences.window
+        preferences.resumePreview()
+        return sheet
     }
 }
