@@ -1,6 +1,6 @@
 **Brooklyn is not actively maintained, as it doesn’t generate income to justify the time investment. If you need a bug fixed, feel free to contact the author via email to discuss having it resolved for a fee.**
 
-> **About this fork:** this fork (version 2.1.2) fixes two problems the 2020 release has on current macOS. From macOS 14 on, it kept playing in the background after the screen saver ended, so CPU and memory use climbed with every use. With more than one display, its video queue grew without limit. It also builds natively for Apple silicon and Intel, and its options add a Select All row to the list of animations. [`release.sh`](release.sh) builds a copy signed with a Developer ID and notarized by Apple, which macOS opens without the security steps described below.
+> **About this fork:** this fork (version 2.1.3) fixes two problems the 2020 release has on current macOS. From macOS 14 on, it kept playing in the background after the screen saver ended, so CPU and memory use climbed with every use. With more than one display, its video queue grew without limit. It plays every animation in full, as many times as Repeat Each Animation says, for as long as it runs. It also builds natively for Apple silicon and Intel, and its options add a Select All row to the list of animations. [`release.sh`](release.sh) builds a copy signed with a Developer ID and notarized by Apple, which macOS opens without the security steps described below.
 
 ![](https://github.com/pedrommcarrasco/Brooklyn/blob/master/Design/logo.jpg?raw=true)
 

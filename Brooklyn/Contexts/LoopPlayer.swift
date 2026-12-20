@@ -9,107 +9,84 @@
 import AVFoundation
 
 // MARK: - LoopPlayer
+// Plays a playlist over and over. The playlist lists every play in order, each animation as
+// many times as it repeats, and only the next few plays are queued at a time. So the order
+// and the repeats always come from the playlist: a clip that fails or is skipped can't
+// change what plays the next time round, as re-queuing each clip when it finished could.
 final class LoopPlayer: AVQueuePlayer {
 
+    // MARK: Constant
+    private enum Constant {
+        // The clip on screen and the next two, so AVFoundation can join them without a gap.
+        static let queuedItems = 3
+        // A clip that becomes current further in than this started early; it is started over.
+        static let lateStart = 0.1
+    }
+
     // MARK: Private Properties
-    // Every LoopPlayer in the process hears every item's end-of-play notification (one
-    // player per display, plus the one in Preferences), so each player keeps the items it
-    // queued itself and re-queues only those. Re-queuing other players' items made every
-    // queue grow without limit. Only used on the main thread.
-    private var ownItems = [ObjectIdentifier: AVPlayerItem]()
+    private var playlist = [Animation]()
+    private var nextIndex = 0
+    private var currentItemObservation: NSKeyValueObservation?
 
     // MARK: Lifecycle
     init(items: [Animation], numberOfLoops: Int, shouldRandomize: Bool) {
-        let items = (shouldRandomize ? items.shuffled() : items)
-            .reduce(into: [AVPlayerItem]()) {
-                guard let item = AVPlayerItem(video: $1, extension: .mp4, for: LoopPlayer.self) else { return }
-                $0.append(contentsOf: Array(copy: item, count: numberOfLoops))
-            }
-            .prepareForQueue()
-        
-        super.init(items: items)
-        own(items)
-        observe()
+        super.init()
+        playlist = (shouldRandomize ? items.shuffled() : items).flatMap {
+            Array(repeating: $0, count: max(numberOfLoops, 0) + 1)
+        }
+        fillQueue()
+        observeCurrentItem()
     }
-    
+
     override init() {
         super.init()
-    }
-    
-    
-    deinit {
-        unobserve()
     }
 }
 
 // MARK: - Actions
 extension LoopPlayer {
-    
+
+    // Loops a single animation (the preview in Preferences).
     func play(_ animation: Animation) {
-        guard let item = AVPlayerItem(video: animation, extension: .mp4, for: LoopPlayer.self) else { return }
-        actionAtItemEnd = .none
+        playlist = [animation]
+        nextIndex = 0
         removeAllItems()
-        ownItems.removeAll()
-        let queue = [item].prepareForQueue()
-        own(queue)
-        queue.forEach {
-            insert($0, after: items().last)
-        }
-        actionAtItemEnd = .advance
+        fillQueue()
     }
 }
 
-// MARK: - Observers
+// MARK: - Queue
 private extension LoopPlayer {
-    
-    func observe() {
-        NotificationCenter.default.addObserver(self,
-                                               selector: #selector(playerItemDidFinish(_:)),
-                                               name: NSNotification.Name.AVPlayerItemDidPlayToEndTime,
-                                               object: nil)
-    }
-    
-    func unobserve() {
-        NotificationCenter.default.removeObserver(self,
-                                                  name: NSNotification.Name.AVPlayerItemDidPlayToEndTime,
-                                                  object: nil)
-    }
-    
-    @objc
-    func playerItemDidFinish(_ notification: Notification) {
-        guard let item = notification.object as? AVPlayerItem else { return }
-        // AVFoundation may post this on any thread; the queue is only changed on the main one.
-        DispatchQueue.main.async { [weak self] in
-            self?.requeue(item)
+
+    // Tops the queue up from the playlist, going back to its start after the last play.
+    func fillQueue() {
+        var misses = 0
+        while items().count < Constant.queuedItems, !playlist.isEmpty, misses < playlist.count {
+            let animation = playlist[nextIndex]
+            nextIndex = (nextIndex + 1) % playlist.count
+            guard let item = AVPlayerItem(video: animation, extension: .mp4, for: LoopPlayer.self),
+                  canInsert(item, after: items().last) else {
+                misses += 1
+                continue
+            }
+            insert(item, after: items().last)
         }
     }
 
-    // Queues a copy of a finished item after the others, so the selection keeps looping.
-    func requeue(_ item: AVPlayerItem) {
-        guard ownItems.removeValue(forKey: ObjectIdentifier(item)) != nil,
-              let copy = item.copy() as? AVPlayerItem else { return }
-        own([copy])
-        insert(copy, after: items().last)
-    }
-
-    func own(_ items: [AVPlayerItem]) {
-        items.forEach { ownItems[ObjectIdentifier($0)] = $0 }
-    }
-}
-
-// MARK: - AVPlayerItems' Utils
-fileprivate extension Array where Element: AVPlayerItem {
-    
-    func prepareForQueue() -> [AVPlayerItem] {
-        if count == 1, let itemCopy = first?.copy() as? AVPlayerItem {
-            return self + [itemCopy]
+    // The current item changes whenever a clip ends, fails or is removed.
+    func observeCurrentItem() {
+        currentItemObservation = observe(\.currentItem, options: []) { [weak self] _, _ in
+            DispatchQueue.main.async { self?.currentItemDidChange() }
         }
-        
-        return self
     }
-    
-    init(copy item: Element, count: Int) {
-        let elements = [Int](0...count).compactMap { _ in return item.copy() as? Element }
-        self.init(elements)
+
+    func currentItemDidChange() {
+        // CoreMedia sometimes hands over a clip whose clock started while it was being
+        // prepared, so only its last moments show: kaleidoscope and cuphead2 every time, and
+        // the first clip after the screen saver was paused. Such a clip is started over.
+        if let item = currentItem, item.currentTime().seconds > Constant.lateStart {
+            item.seek(to: .zero, toleranceBefore: .zero, toleranceAfter: .zero, completionHandler: nil)
+        }
+        fillQueue()
     }
 }
